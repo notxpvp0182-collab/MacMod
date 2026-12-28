@@ -55,7 +55,8 @@ dependencies {
     productionMods fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
     productionMods 'maven.modrinth:sodium:mc1.21.11-0.8.15-fabric'
     productionMods 'maven.modrinth:sodium-extra:mc1.21.11-0.9.6+fabric'
-    productionMods 'maven.modrinth:moreculling:1.6.2'
+    // A version ID: the Fabric and NeoForge jars are both numbered 1.6.2.
+    productionMods 'maven.modrinth:moreculling:wOzykoLV' // 1.6.2, Fabric
     productionMods 'maven.modrinth:cloth-config:21.11.153+fabric'
     productionMods 'maven.modrinth:reeses-sodium-options:mc1.21.11-2.2.9+fabric'
 }

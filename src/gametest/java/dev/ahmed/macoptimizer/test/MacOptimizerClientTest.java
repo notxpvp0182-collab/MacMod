@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -40,6 +41,11 @@ import java.util.List;
 public class MacOptimizerClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        // A jar built for another loader is only skipped with a warning, so ask for each mod.
+        for (String mod : List.of("sodium", "sodium-extra", "reeses-sodium-options", "cloth-config", "moreculling")) {
+            check(FabricLoader.getInstance().isModLoaded(mod), mod + " is not loaded");
+        }
+
         // Loading every mixin target fails the run if any injection does not apply.
         List<Class<?>> targets = List.of(Window.class, FramerateLimitTracker.class, Minecraft.class,
                 EntityRenderer.class, EntityHitboxDebugRenderer.class, BlockEntityRenderDispatcher.class,
