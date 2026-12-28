@@ -2,16 +2,14 @@
 
 Fabric client mod for Minecraft 1.21.11 that reduces frame-time spikes, used alongside Sodium.
 
-**Status: not yet compiled or run.** The plain-Java logic (frame statistics, automatic
-optimization, budgets, config) passes its unit tests. The parts that touch Minecraft have
-not been built. No performance gain has been measured.
+**Status: builds on GitHub Actions; not yet launched in the game.** Compilation and unit tests
+pass and every mixin target name resolves. In-game behaviour and performance are untested.
 
 ## Build
 
-1. Create a GitHub repository and upload the contents of this folder, including `.github`.
-2. Open the **Actions** tab and wait for **Build**.
-3. Download the `MacOptimizer-jar` artifact and unzip it.
-4. Put the `.jar` (not the `-sources` one) in `mods` with Fabric API and Sodium 0.8+.
+Every push builds the mod. Open **Actions**, pick the latest **Build** run, download
+`MacOptimizer-jar` and unzip it. Put the `.jar` (not the `-sources` one) in `mods` with
+Fabric API and Sodium 0.8+.
 
 With Java 21 and Gradle 9.4.1 installed, `gradle build` does the same locally.
 
