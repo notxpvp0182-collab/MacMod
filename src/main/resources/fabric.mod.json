@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "macoptimizer",
+  "version": "${version}",
+  "name": "MacOptimizer",
+  "description": "Frame-time stability optimizations that work alongside Sodium.",
+  "authors": ["Ahmed"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.ahmed.macoptimizer.MacOptimizerClient"],
+    "sodium:config_api_user": ["dev.ahmed.macoptimizer.sodium.SodiumIntegration"]
+  },
+  "mixins": ["macoptimizer.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "sodium": ">=0.8.0"
+  }
+}

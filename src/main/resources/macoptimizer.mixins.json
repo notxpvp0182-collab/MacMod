@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.ahmed.macoptimizer.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockEntityRenderDispatcherMixin",
+    "ClientLevelMixin",
+    "EntityHitboxDebugRendererMixin",
+    "EntityRendererMixin",
+    "FireworkStarterMixin",
+    "MinecraftMixin",
+    "ParticleEngineMixin",
+    "SoundEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
