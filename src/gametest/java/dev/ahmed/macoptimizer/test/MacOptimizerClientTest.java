@@ -150,13 +150,19 @@ public class MacOptimizerClientTest implements FabricClientGameTest {
     }
 
     private void fireworks(ClientGameTestContext context, TestServerContext server) {
-        context.runOnClient(client -> ParticleOptimization.BUDGET.drainRejected());
+        // The monitor reads and clears the same counter, so it must be off while waiting.
+        context.runOnClient(client -> {
+            OptimizationManager.config().monitor = false;
+            ParticleOptimization.BUDGET.drainRejected();
+        });
         server.runCommand("execute at @a run summon firework_rocket ~ ~3 ~10 {LifeTime:5,FireworksItem:"
                 + "{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":"
                 + "{explosions:[{shape:\"large_ball\",colors:[16711680],has_trail:true}]}}}}");
         context.waitTicks(60);
         long refused = context.computeOnClient(client -> ParticleOptimization.BUDGET.drainRejected());
         check(refused > 0, "the firework never reached the particle limit");
+        context.runOnClient(client -> OptimizationManager.config().monitor = true);
+        context.waitTicks(20);
     }
 
     private static void check(boolean condition, String message) {
