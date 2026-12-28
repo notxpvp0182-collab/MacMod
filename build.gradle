@@ -14,6 +14,29 @@ repositories {
         name = 'CaffeineMC'
         url = 'https://maven.caffeinemc.net/releases'
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+// The game test is a separate mod, so none of it ships in the released jar.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
+configurations {
+    // Jars placed in the mods folder of the launch test, exactly as a player would.
+    productionMods {
+        transitive = false
+    }
 }
 
 dependencies {
@@ -25,6 +48,16 @@ dependencies {
     modCompileOnly "net.caffeinemc:sodium-fabric-api:${project.sodium_api_version}"
 
     testImplementation 'junit:junit:4.13.2'
+
+    modCompileOnly fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
+
+    productionMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    productionMods fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
+    productionMods 'maven.modrinth:sodium:mc1.21.11-0.8.15-fabric'
+    productionMods 'maven.modrinth:sodium-extra:mc1.21.11-0.9.6+fabric'
+    productionMods 'maven.modrinth:moreculling:1.6.2'
+    productionMods 'maven.modrinth:cloth-config:21.11.153+fabric'
+    productionMods 'maven.modrinth:reeses-sodium-options:mc1.21.11-2.2.9+fabric'
 }
 
 loom {
@@ -48,4 +81,23 @@ processResources {
     filesMatching('fabric.mod.json') {
         expand version: project.version
     }
+}
+
+def gametestJar = tasks.register('gametestJar', Jar) {
+    from sourceSets.gametest.output
+    archiveBaseName = 'macoptimizer-gametest'
+    destinationDirectory = layout.buildDirectory.dir('gametest-dev')
+}
+
+def remapGametestJar = tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+    inputFile = gametestJar.flatMap { it.archiveFile }
+    archiveBaseName = 'macoptimizer-gametest'
+    destinationDirectory = layout.buildDirectory.dir('gametest-libs')
+    classpath.from sourceSets.gametest.compileClasspath
+    addNestedDependencies = false
+}
+
+tasks.register('runProductionClientGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from configurations.productionMods, tasks.named('remapJar'), remapGametestJar
+    jvmArgs.addAll '-Dfabric.client.gametest', '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
 }

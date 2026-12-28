@@ -13,7 +13,7 @@ public final class HitboxOptimization {
 
     public static boolean shouldSkip(Entity entity) {
         MacConfig config = OptimizationManager.config();
-        if (!config.enabled || !config.hitboxCulling) {
+        if (!OptimizationManager.active() || !config.hitboxCulling) {
             return false;
         }
         int limit = OptimizationManager.effective(config.hitboxDistance, 16);

@@ -79,4 +79,31 @@ public class ConfigurationTest {
         manager.save();
         assertFalse(Files.exists(file()));
     }
+
+    @Test
+    public void presetsStayInSliderRangesAndKeepPersonalSettings() {
+        for (MacConfig.Preset preset : MacConfig.Preset.values()) {
+            MacConfig config = new MacConfig();
+            config.monitor = true;
+            config.targetFps = 45;
+            config.applyPreset(preset);
+            int mobs = config.mobDistance;
+            int particles = config.particlesPerTick;
+            config.sanitize();
+            assertEquals(mobs, config.mobDistance);
+            assertEquals(particles, config.particlesPerTick);
+            assertTrue(config.monitor);
+            assertEquals(45, config.targetFps);
+        }
+    }
+
+    @Test
+    public void balancedPresetUndoesMaxFps() {
+        MacConfig config = new MacConfig();
+        config.applyPreset(MacConfig.Preset.MAX_FPS);
+        assertTrue(config.halfResolution);
+        config.applyPreset(MacConfig.Preset.BALANCED);
+        assertFalse(config.halfResolution);
+        assertEquals(64, config.mobDistance);
+    }
 }

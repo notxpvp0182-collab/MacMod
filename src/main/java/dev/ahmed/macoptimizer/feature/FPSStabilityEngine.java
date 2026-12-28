@@ -20,6 +20,7 @@ public final class FPSStabilityEngine {
         Minecraft client = Minecraft.getInstance();
         MacConfig config = OptimizationManager.config();
         EntityOptimization.onFrameStart();
+        BlockOptimization.onFrameStart();
 
         int userCap = client.options.framerateLimit().get();
         int activeCap = client.getFramerateLimitTracker().getFramerateLimit();
@@ -27,6 +28,7 @@ public final class FPSStabilityEngine {
         if (client.level == null || client.screen != null || !client.isWindowActive() || activeCap < userCap) {
             lastFrame = 0;
             RECENT.clear();
+            BenchmarkRunner.interrupt(client);
             return;
         }
 
@@ -34,9 +36,13 @@ public final class FPSStabilityEngine {
         if (lastFrame != 0) {
             HISTORY.add(now - lastFrame);
             RECENT.add(now - lastFrame);
+            BenchmarkRunner.onFrame(client, now - lastFrame);
         }
         lastFrame = now;
 
+        if (OptimizationManager.benchmark().running()) {
+            return;
+        }
         if (!config.enabled || !config.adaptive) {
             OptimizationManager.adaptive().reset();
             return;

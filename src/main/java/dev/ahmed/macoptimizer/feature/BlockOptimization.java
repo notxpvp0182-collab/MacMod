@@ -13,12 +13,24 @@ import net.minecraft.world.phys.Vec3;
 public final class BlockOptimization {
     public static final TickBudget BREAK_BUDGET = new TickBudget();
 
+    private static int skipped;
+    private static int skippedLastFrame;
+
     private BlockOptimization() {
+    }
+
+    public static void onFrameStart() {
+        skippedLastFrame = skipped;
+        skipped = 0;
+    }
+
+    public static int skippedLastFrame() {
+        return skippedLastFrame;
     }
 
     public static boolean shouldSkipBlockEntity(BlockEntity blockEntity) {
         MacConfig config = OptimizationManager.config();
-        if (!config.enabled || !config.blockEntityCulling) {
+        if (!OptimizationManager.active() || !config.blockEntityCulling) {
             return false;
         }
         // Beacon beams and end gateways are meant to be seen from far away.
@@ -31,12 +43,16 @@ public final class BlockOptimization {
         }
         int limit = OptimizationManager.effective(config.blockEntityDistance, 24);
         Vec3 camera = client.gameRenderer.getMainCamera().position();
-        return blockEntity.getBlockPos().distToCenterSqr(camera) > (double) limit * limit;
+        if (blockEntity.getBlockPos().distToCenterSqr(camera) <= (double) limit * limit) {
+            return false;
+        }
+        skipped++;
+        return true;
     }
 
     public static boolean allowDestroyEffect() {
         MacConfig config = OptimizationManager.config();
-        if (!config.enabled || !config.blockBreakLimit) {
+        if (!OptimizationManager.active() || !config.blockBreakLimit) {
             return true;
         }
         return BREAK_BUDGET.tryAcquire(OptimizationManager.effective(config.blockBreaksPerTick, 2));

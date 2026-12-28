@@ -36,6 +36,21 @@ public final class PerformanceMonitor {
             graphics.drawString(client.font, line, 4, y, 0xFFFFFFFF);
             y += 10;
         }
+        drawGraph(graphics, y + 2);
+    }
+
+    /** One pixel column per frame, newest on the right. Height is the frame time in milliseconds. */
+    private static void drawGraph(GuiGraphics graphics, int top) {
+        int width = 120;
+        int height = 40;
+        graphics.fill(4, top, 4 + width, top + height, 0x80000000);
+        for (int ago = 0; ago < width; ago++) {
+            double millis = FPSStabilityEngine.HISTORY.sampleMillis(ago);
+            int bar = (int) Math.min(height, Math.round(millis));
+            int color = millis <= 18 ? 0xFF55FF55 : millis <= 34 ? 0xFFFFFF55 : 0xFFFF5555;
+            int x = 4 + width - 1 - ago;
+            graphics.fill(x, top + height - bar, x + 1, top + height, color);
+        }
     }
 
     private static void refresh(Minecraft client) {
@@ -57,7 +72,8 @@ public final class PerformanceMonitor {
         LINES.add(String.format(Locale.ROOT, "Memory %d / %d MB",
                 (runtime.totalMemory() - runtime.freeMemory()) >> 20, runtime.maxMemory() >> 20));
         LINES.add("Entities " + entities + " (skipped last frame: " + EntityOptimization.skippedLastFrame() + ")");
-        LINES.add("Particles " + client.particleEngine.countParticles());
+        LINES.add("Particles " + client.particleEngine.countParticles()
+                + " | block entities skipped: " + BlockOptimization.skippedLastFrame());
         LINES.add("Refused: particles " + ParticleOptimization.BUDGET.drainRejected()
                 + ", break effects " + BlockOptimization.BREAK_BUDGET.drainRejected()
                 + ", sounds " + SoundOptimization.THROTTLE.drainRejected());

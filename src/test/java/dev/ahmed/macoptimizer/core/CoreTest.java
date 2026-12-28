@@ -107,4 +107,45 @@ public class CoreTest {
         assertTrue(throttle.allow("b", start + MS, 2));
         assertTrue(throttle.allow("a", start + 60 * MS, 2));
     }
+
+    @Test
+    public void benchmarkMeasuresLimitsOnThenOff() {
+        Benchmark benchmark = new Benchmark(100 * MS, 200 * MS);
+        benchmark.start();
+        Benchmark.Result result = null;
+        int onFrames = 0;
+        for (int i = 0; i < 1000 && result == null; i++) {
+            boolean on = benchmark.optimizationsOn();
+            if (on) {
+                onFrames++;
+            }
+            result = benchmark.frame((on ? 10 : 20) * MS);
+        }
+        assertEquals(30, onFrames);
+        assertEquals(100, result.on().averageFps(), 1e-6);
+        assertEquals(50, result.off().averageFps(), 1e-6);
+        assertEquals(20, result.on().frames());
+        assertEquals(10, result.off().frames());
+        assertFalse(benchmark.running());
+    }
+
+    @Test
+    public void cancelledBenchmarkReportsNothing() {
+        Benchmark benchmark = new Benchmark(MS, MS);
+        benchmark.start();
+        benchmark.cancel();
+        assertTrue(benchmark.frame(10 * MS) == null);
+        assertFalse(benchmark.optimizationsOn());
+    }
+
+    @Test
+    public void trackerReturnsSamplesByAge() {
+        FrameTimeTracker tracker = new FrameTimeTracker(3);
+        for (int i = 1; i <= 4; i++) {
+            tracker.add(i * MS);
+        }
+        assertEquals(4.0, tracker.sampleMillis(0), 1e-9);
+        assertEquals(2.0, tracker.sampleMillis(2), 1e-9);
+        assertEquals(0, tracker.sampleMillis(3), 0);
+    }
 }

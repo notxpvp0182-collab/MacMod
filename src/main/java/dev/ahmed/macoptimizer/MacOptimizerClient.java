@@ -1,6 +1,7 @@
 package dev.ahmed.macoptimizer;
 
 import dev.ahmed.macoptimizer.feature.BlockOptimization;
+import dev.ahmed.macoptimizer.feature.KeyControls;
 import dev.ahmed.macoptimizer.feature.ParticleOptimization;
 import dev.ahmed.macoptimizer.feature.PerformanceMonitor;
 import net.fabricmc.api.ClientModInitializer;
@@ -12,6 +13,7 @@ public final class MacOptimizerClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         OptimizationManager.config();
+        KeyControls.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ParticleOptimization.BUDGET.reset();

@@ -19,7 +19,7 @@ public final class SoundOptimization {
 
     public static boolean allow(SoundInstance sound) {
         MacConfig config = OptimizationManager.config();
-        if (!config.enabled || !config.soundThrottle) {
+        if (!OptimizationManager.active() || !config.soundThrottle) {
             return true;
         }
         if (sound.isLooping() || sound.isRelative() || sound instanceof TickableSoundInstance) {

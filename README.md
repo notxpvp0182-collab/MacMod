@@ -2,20 +2,24 @@
 
 Fabric client mod for Minecraft 1.21.11 that reduces frame-time spikes, used alongside Sodium.
 
-**Status: builds on GitHub Actions; not yet launched in the game.** Compilation and unit tests
-pass and every mixin target name resolves. In-game behaviour and performance are untested.
+**Status:** every release has been launched on Linux with Sodium, Sodium Extra, More Culling and
+Reese's Sodium Options, and its limits checked in a real world. Not yet tested on macOS, and no
+speed-up has been measured.
 
-## Build
+## Download
 
-Every push builds the mod. Open **Actions**, pick the latest **Build** run, download
-`MacOptimizer-jar` and unzip it. Put the `.jar` (not the `-sources` one) in `mods` with
+Take the `.jar` from the latest [release](../../releases/latest) and put it in `mods` with
 Fabric API and Sodium 0.8+.
 
-With Java 21 and Gradle 9.4.1 installed, `gradle build` does the same locally.
+## Build and release
+
+Every push compiles the mod, runs the unit tests and launches the game. On `main`, a release
+is then created for the `mod_version` in `gradle.properties` if it does not exist yet, so raise
+that number (and edit `RELEASE_NOTES.md`) to publish a new one.
 
 ## Settings
 
-Options > Video Settings > MacOptimizer (General, Entities, Effects and blocks).
+Options > Video Settings > MacOptimizer (General, Entities, Effects and blocks, Presets and tools).
 Saved to `config/macoptimizer.json`.
 
 ## What it does
@@ -30,7 +34,13 @@ Saved to `config/macoptimizer.json`.
 | Break effects | Caps debris effects per tick | 8 blocks |
 | Repeated sounds | Caps identical sounds per 50 ms | 4 |
 | Automatic optimization | Lowers the distance, particle and break limits by up to 45% when frames are slow | on, 60 FPS |
-| Monitor | FPS, 1% low, frame time, memory, counts | off |
+| Monitor | FPS, 1% low, frame time graph, memory, counts | off |
+| Item frames and paintings | Skips far ones | 48 blocks |
+| Piled-up mobs and items | Draws only a few per block | 8 each |
+| Background FPS | Lower frame rate when another window is in front | 15 FPS |
+| Half resolution (macOS) | Renders a quarter of the pixels, less sharp; restart | off |
+| Presets | Balanced, Performance, Max FPS | Balanced |
+| A/B benchmark | Measures the limits on, then off, and reports in chat | - |
 
 These are visible trade-offs: at default settings, distant things are not drawn.
 

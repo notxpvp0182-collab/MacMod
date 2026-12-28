@@ -9,9 +9,11 @@
     "EntityHitboxDebugRendererMixin",
     "EntityRendererMixin",
     "FireworkStarterMixin",
+    "FramerateLimitTrackerMixin",
     "MinecraftMixin",
     "ParticleEngineMixin",
-    "SoundEngineMixin"
+    "SoundEngineMixin",
+    "WindowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

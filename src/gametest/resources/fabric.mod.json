@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "macoptimizer-gametest",
+  "version": "1.0.0",
+  "name": "MacOptimizer game test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["dev.ahmed.macoptimizer.test.MacOptimizerClientTest"]
+  },
+  "depends": {
+    "macoptimizer": "*"
+  }
+}

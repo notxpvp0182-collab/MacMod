@@ -43,6 +43,11 @@ public final class FrameTimeTracker {
         return size == 0 ? 0 : samples[(next - 1 + samples.length) % samples.length] / 1e6;
     }
 
+    /** Duration of the frame {@code ago} frames before the newest one, or 0 if not recorded. */
+    public double sampleMillis(int ago) {
+        return ago < 0 || ago >= size ? 0 : samples[Math.floorMod(next - 1 - ago, samples.length)] / 1e6;
+    }
+
     public double averageMillis() {
         return size == 0 ? 0 : sum / (double) size / 1e6;
     }

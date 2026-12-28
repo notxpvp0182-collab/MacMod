@@ -2,6 +2,7 @@ package dev.ahmed.macoptimizer.sodium;
 
 import dev.ahmed.macoptimizer.OptimizationManager;
 import dev.ahmed.macoptimizer.config.MacConfig;
+import dev.ahmed.macoptimizer.feature.BenchmarkRunner;
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
@@ -19,7 +20,12 @@ import java.util.function.Function;
 public final class SodiumIntegration implements ConfigEntryPoint {
     private final StorageEventHandler storage = () -> OptimizationManager.configurationManager().save();
     private final MacConfig defaults = new MacConfig();
+    private static boolean registered;
     private ConfigBuilder builder;
+
+    public static boolean registered() {
+        return registered;
+    }
 
     @Override
     public void registerConfigLate(ConfigBuilder builder) {
@@ -28,7 +34,59 @@ public final class SodiumIntegration implements ConfigEntryPoint {
                 .setName("MacOptimizer")
                 .addPage(generalPage())
                 .addPage(entityPage())
-                .addPage(effectsPage());
+                .addPage(effectsPage())
+                .addPage(toolsPage());
+        registered = true;
+    }
+
+    private OptionPageBuilder toolsPage() {
+        OptionGroupBuilder performance = builder.createOptionGroup()
+                .setName(Component.literal("Frame rate"));
+        toggle(performance, "half_resolution", "Half resolution (Mac Retina)",
+                "Renders a quarter of the pixels: much faster, visibly less sharp. Needs a restart. macOS only.",
+                c -> c.halfResolution, (c, v) -> c.halfResolution = v);
+        toggle(performance, "background_limit", "Limit background FPS",
+                "Lowers the frame rate while another window is in front, to save heat and battery.",
+                c -> c.backgroundFpsLimit, (c, v) -> c.backgroundFpsLimit = v);
+        slider(performance, "background_fps", "Background FPS", "Frame rate while the window is not focused.",
+                5, 60, 5, " FPS", c -> c.backgroundFps, (c, v) -> c.backgroundFps = v);
+
+        OptionGroupBuilder presets = builder.createOptionGroup()
+                .setName(Component.literal("Presets and benchmark"));
+        presetButton(presets, "preset_balanced", "Balanced preset", "The default limits.",
+                MacConfig.Preset.BALANCED);
+        presetButton(presets, "preset_performance", "Performance preset", "Shorter distances, fewer effects.",
+                MacConfig.Preset.PERFORMANCE);
+        presetButton(presets, "preset_max", "Max FPS preset",
+                "Shortest distances, fewest effects, and half resolution after a restart on Mac.",
+                MacConfig.Preset.MAX_FPS);
+        presets.addOption(builder.createExternalButtonOption(id("benchmark"))
+                .setName(Component.literal("Run A/B benchmark"))
+                .setTooltip(Component.literal(
+                        "40 seconds in a world: measures with limits on, then off. Stand still until it reports."))
+                .setScreenConsumer(current -> {
+                    Minecraft client = Minecraft.getInstance();
+                    client.setScreen(null);
+                    BenchmarkRunner.start(client);
+                }));
+
+        return builder.createOptionPage()
+                .setName(Component.literal("Presets and tools"))
+                .addOptionGroup(performance)
+                .addOptionGroup(presets);
+    }
+
+    private void presetButton(OptionGroupBuilder group, String path, String name, String tooltip,
+                              MacConfig.Preset preset) {
+        group.addOption(builder.createExternalButtonOption(id(path))
+                .setName(Component.literal(name))
+                .setTooltip(Component.literal(tooltip))
+                .setScreenConsumer(current -> {
+                    OptimizationManager.config().applyPreset(preset);
+                    OptimizationManager.configurationManager().save();
+                    // Close so the menu cannot show stale values.
+                    Minecraft.getInstance().setScreen(null);
+                }));
     }
 
     private OptionPageBuilder generalPage() {
@@ -79,6 +137,19 @@ public final class SodiumIntegration implements ConfigEntryPoint {
         slider(entities, "armor_stand_distance", "Armor stands", "Stands with a visible name are never limited.",
                 16, 96, 8, " blocks", c -> c.armorStandDistance, (c, v) -> c.armorStandDistance = v);
 
+        slider(entities, "decoration_distance", "Item frames and paintings", "Wall decorations.",
+                16, 96, 8, " blocks", c -> c.decorationDistance, (c, v) -> c.decorationDistance = v);
+
+        OptionGroupBuilder crowds = builder.createOptionGroup()
+                .setName(Component.literal("Crowds"));
+        toggle(crowds, "crowd_limit", "Limit piled-up entities",
+                "In farms, draws only a few of the mobs or items stacked in one block.",
+                c -> c.crowdLimit, (c, v) -> c.crowdLimit = v);
+        slider(crowds, "mobs_per_block", "Mobs per block", "Unnamed mobs drawn in one block.",
+                2, 32, 1, "", c -> c.mobsPerBlock, (c, v) -> c.mobsPerBlock = v);
+        slider(crowds, "items_per_block", "Items per block", "Dropped items and orbs drawn in one block.",
+                2, 32, 1, "", c -> c.itemsPerBlock, (c, v) -> c.itemsPerBlock = v);
+
         OptionGroupBuilder extras = builder.createOptionGroup()
                 .setName(Component.literal("Name tags and hitboxes"));
         toggle(extras, "name_tags", "Limit mob name tags", "Player and armor stand names are unaffected.",
@@ -93,6 +164,7 @@ public final class SodiumIntegration implements ConfigEntryPoint {
         return builder.createOptionPage()
                 .setName(Component.literal("Entities"))
                 .addOptionGroup(entities)
+                .addOptionGroup(crowds)
                 .addOptionGroup(extras);
     }
 

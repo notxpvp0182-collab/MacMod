@@ -27,7 +27,7 @@ public final class ParticleOptimization {
 
     public static boolean allowOne() {
         MacConfig config = OptimizationManager.config();
-        if (!config.enabled || !config.particleLimit) {
+        if (!OptimizationManager.active() || !config.particleLimit) {
             return true;
         }
         return BUDGET.tryAcquire(OptimizationManager.effective(config.particlesPerTick, 100));
