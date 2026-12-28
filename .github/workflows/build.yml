@@ -19,6 +19,15 @@ jobs:
           gradle-version: 9.4.1
       - name: Compile and test
         run: gradle build --stacktrace
+      # A target Loom could not remap keeps its readable name and would crash the game on launch.
+      - name: Check that every mixin target was remapped
+        run: |
+          jar=$(ls "$PWD"/build/libs/*.jar | grep -v sources)
+          mkdir mixin-check && cd mixin-check
+          unzip -q "$jar" 'dev/ahmed/macoptimizer/mixin/*'
+          javap -v -p dev/ahmed/macoptimizer/mixin/*.class | grep -E '^ +method=' | tee targets.txt
+          test "$(wc -l < targets.txt)" -eq 9
+          ! grep -v 'method_[0-9]' targets.txt
       - uses: actions/upload-artifact@v4
         with:
           name: MacOptimizer-jar
